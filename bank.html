@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Bank | Kaagaz BANK</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 min-h-screen flex items-center justify-center p-6">
+
+  <div class="bg-white shadow-lg rounded-lg p-8 w-full max-w-2xl">
+    <h1 class="text-2xl font-bold text-center mb-6">Welcome to Kaagaz BANK</h1>
+
+    <div class="mb-6 text-center">
+      <h2 class="text-xl font-semibold">Current Balance: <span id="balance">₹0</span></h2>
+    </div>
+
+    <div class="grid md:grid-cols-2 gap-6">
+      <!-- Deposit -->
+      <div>
+        <h3 class="font-bold mb-2">Deposit</h3>
+        <input type="number" id="depAmount" placeholder="Enter amount"
+          class="border-2 w-full p-2 rounded mb-2"/>
+        <input type="password" id="depPass" placeholder="Password"
+          class="border-2 w-full p-2 rounded mb-2"/>
+        <button onclick="deposit()" class="w-full bg-green-600 text-white py-2 rounded hover:bg-green-700">Deposit</button>
+      </div>
+
+      <!-- Withdraw -->
+      <div>
+        <h3 class="font-bold mb-2">Withdraw</h3>
+        <input type="number" id="wAmount" placeholder="Enter amount"
+          class="border-2 w-full p-2 rounded mb-2"/>
+        <input type="password" id="wPass" placeholder="Password"
+          class="border-2 w-full p-2 rounded mb-2"/>
+        <button onclick="withdraw()" class="w-full bg-red-600 text-white py-2 rounded hover:bg-red-700">Withdraw</button>
+      </div>
+    </div>
+
+    <!-- Transaction History -->
+    <div class="mt-8">
+      <h3 class="font-semibold mb-2">Transaction History</h3>
+      <table class="w-full border">
+        <thead class="bg-gray-200">
+          <tr>
+            <th class="border px-2 py-1">Date</th>
+            <th class="border px-2 py-1">Type</th>
+            <th class="border px-2 py-1">Amount</th>
+            <th class="border px-2 py-1">Balance</th>
+          </tr>
+        </thead>
+        <tbody id="transactionTable"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    let storedData = JSON.parse(localStorage.getItem("BD")) || {};
+    
+    function updateBalanceDisplay(){
+      document.getElementById("balance").innerText = "₹" + (storedData.Balance || 0);
+    }
+
+    function addTransaction(type, amount){
+      const tableBody = document.getElementById("transactionTable");
+      const row = document.createElement("tr");
+      const date = new Date().toLocaleString();
+
+      row.innerHTML = `
+        <td class="border px-2 py-1">${date}</td>
+        <td class="border px-2 py-1">${type}</td>
+        <td class="border px-2 py-1">₹${amount}</td>
+        <td class="border px-2 py-1">₹${storedData.Balance}</td>
+      `;
+
+      tableBody.appendChild(row);
+
+      // Save history
+      storedData.History = storedData.History || [];
+      storedData.History.push({date, type, amount, balance: storedData.Balance});
+      localStorage.setItem("BD", JSON.stringify(storedData));
+    }
+
+    function deposit(){
+      const amount = Number(document.getElementById("depAmount").value);
+      const enteredPass = document.getElementById("depPass").value;
+
+      if (enteredPass !== storedData.Password){
+        alert("❌ Invalid password");
+        return;
+      }
+      if (amount <= 0){
+        alert("⚠️ Enter a valid amount");
+        return;
+      }
+
+      storedData.Balance += amount;
+      alert("✅ Deposit successful");
+      updateBalanceDisplay();
+      addTransaction("Deposit", amount);
+    }
+
+    function withdraw(){
+      const amount = Number(document.getElementById("wAmount").value);
+      const enteredPass = document.getElementById("wPass").value;
+
+      if (enteredPass !== storedData.Password){
+        alert("❌ Invalid password");
+        return;
+      }
+      if (amount <= 0 || amount > storedData.Balance){
+        alert("⚠️ Invalid or insufficient balance");
+        return;
+      }
+
+      storedData.Balance -= amount;
+      alert("✅ Withdrawal successful");
+      updateBalanceDisplay();
+      addTransaction("Withdraw", amount);
+    }
+
+    // Load initial data
+    if(!storedData.Balance) storedData.Balance = 0;
+    updateBalanceDisplay();
+
+    // Load past history
+    if(storedData.History){
+      storedData.History.forEach(tx => {
+        const row = document.createElement("tr");
+        row.innerHTML = `
+          <td class="border px-2 py-1">${tx.date}</td>
+          <td class="border px-2 py-1">${tx.type}</td>
+          <td class="border px-2 py-1">₹${tx.amount}</td>
+          <td class="border px-2 py-1">₹${tx.balance}</td>
+        `;
+        document.getElementById("transactionTable").appendChild(row);
+      });
+    }
+  </script>
+</body>
+</html>

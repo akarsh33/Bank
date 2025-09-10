@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Login | Kaagaz BANK</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 flex items-center justify-center h-screen">
+
+  <div class="bg-white shadow-lg rounded-lg p-8 w-full max-w-md">
+    <h1 class="text-3xl font-bold text-center text-black mb-6">Kaagaz BANK</h1>
+    <h2 class="text-lg text-center text-gray-600 mb-8">Login to your account</h2>
+
+    <form onsubmit="event.preventDefault(); Login();">
+      <div class="mb-4">
+        <label for="username" class="block text-gray-700 font-medium mb-2">Username</label>
+        <input type="text" id="username" placeholder="Enter your username"
+          class="border-gray-300 border-2 p-3 rounded w-full focus:ring-2 focus:ring-blue-500"/>
+      </div>
+
+      <div class="mb-6">
+        <label for="pwd" class="block text-gray-700 font-medium mb-2">Password</label>
+        <input type="password" id="pwd" placeholder="Enter your password"
+          class="border-gray-300 border-2 p-3 rounded w-full focus:ring-2 focus:ring-blue-500"/>
+      </div>
+
+      <button type="submit" class="w-full bg-gray-800 text-white py-3 rounded-lg hover:bg-gray-700">LOGIN</button>
+    </form>
+
+    <p class="text-center text-gray-500 text-sm mt-6">
+      Don’t have an account? <a href="register.html" class="text-blue-600 hover:underline">Register</a>
+    </p>
+  </div>
+
+  <script>
+    function Login(){
+      const storedData = JSON.parse(localStorage.getItem("BD"));
+      const username = document.getElementById("username").value.trim();
+      const pwd = document.getElementById("pwd").value;
+
+      if (!storedData) {
+        alert("⚠️ No user registered yet!");
+        return;
+      }
+
+      if (username === storedData.Username && pwd === storedData.Password) {
+        alert("✅ Login successful!");
+        window.location.href = "bank.html"; 
+      } else {
+        alert("❌ Invalid username or password.");
+      }
+    }
+  </script>
+</body>
+</html>
